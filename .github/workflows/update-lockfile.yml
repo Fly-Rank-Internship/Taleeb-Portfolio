@@ -1,0 +1,31 @@
+name: Update lockfile
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Regenerate package-lock.json
+        run: npm install --package-lock-only --no-audit --no-fund
+
+      - name: Commit lockfile and remove this workflow
+        run: |
+          git config user.name "Muhammad Taleeb Raza"
+          git config user.email "muhammadtaleebrazi1@gmail.com"
+          git add package-lock.json
+          git rm --ignore-unmatch .github/workflows/update-lockfile.yml
+          git commit -m "chore: update lockfile for Next.js 16.4.6"
+          git push origin HEAD:main
